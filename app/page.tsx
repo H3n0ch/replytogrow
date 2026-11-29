@@ -18,7 +18,6 @@ import {
 } from "@/components/landing/live";
 import { Features, FeaturesFallback, Steps, StepsFallback } from "@/components/landing/features";
 import { LoginError } from "@/components/landing/login-error";
-import { HeroPreview } from "@/components/landing/hero-preview";
 import { HOST_HANDLE, PRICE_TIERS, priceLadderText } from "@/lib/pricing";
 
 const FREE_SPOTS = PRICE_TIERS[0].upTo;
@@ -157,7 +156,18 @@ export default function Home() {
               </Suspense>
             </div>
           </div>
-          <HeroPreview />
+          <div className="bg-brand mx-auto w-full max-w-xl rounded-3xl p-px shadow-2xl shadow-primary/20">
+            <video
+              src="/reply-to-grow-explainer.mp4"
+              className="block h-auto w-full rounded-[calc(1.5rem-1px)] bg-card"
+              autoPlay
+              muted
+              loop
+              playsInline
+              controls
+              preload="metadata"
+            />
+          </div>
         </div>
       </section>
 

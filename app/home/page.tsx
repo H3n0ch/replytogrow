@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PageSkeleton } from "@/components/page-shell";
 import { ShareCard } from "@/components/home/share-card";
 import { TweetEmbed } from "@/components/home/tweet-embed";
+import { FeedCarousel } from "@/components/home/feed-carousel";
 import { requirePaidMember } from "@/lib/member";
 import { getFeed, getNetworkCount, type FeedItem } from "@/lib/network";
 import { timeAgo } from "@/lib/time";
@@ -60,11 +61,11 @@ async function Home() {
           Your network hasn&apos;t posted yet. Share yours first.
         </p>
       ) : (
-        <ul className="space-y-4">
+        <FeedCarousel title="Latest from your network">
           {feed.map((item) => (
             <FeedCard key={item.share_id} item={item} />
           ))}
-        </ul>
+        </FeedCarousel>
       )}
     </div>
   );
@@ -72,7 +73,7 @@ async function Home() {
 
 function FeedCard({ item }: { item: FeedItem }) {
   return (
-    <li className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
+    <article className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center gap-3">
         <Avatar className="size-10">
           {item.avatar_url && <AvatarImage src={item.avatar_url} alt="" />}
@@ -97,6 +98,6 @@ function FeedCard({ item }: { item: FeedItem }) {
           View on X <ExternalLink />
         </a>
       </Button>
-    </li>
+    </article>
   );
 }
