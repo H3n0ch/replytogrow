@@ -27,7 +27,7 @@ async function Members() {
     getSession(),
     db()
       .from("members")
-      .select("id, x_user_id, handle, display_name, name, avatar_url, status, onboarded_at")
+      .select("id, x_user_id, handle, display_name, name, avatar_url, status, paid, niches")
       .order("created_at", { ascending: true }),
   ]);
   const members = data ?? [];
@@ -47,8 +47,8 @@ async function Members() {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{m.display_name ?? m.name ?? `@${m.handle}`}</span>
           <span className="block text-xs text-muted-foreground">
-            @{m.handle} · {m.status}
-            {!m.onboarded_at && " · no card yet"}
+            @{m.handle} · {m.status} · {m.paid ? "paid" : "not paid"}
+            {!m.niches?.length && " · no niche yet"}
           </span>
         </span>
         {session?.memberId === m.id && (

@@ -1,42 +1,40 @@
 /**
- * One-time lifetime price that rises with the number of paid members.
- * Each tier needs its own one-time product in Dodo at exactly this price; its id goes in `productEnv`.
- * Free members (host, invited friends, approved by hand) don't use up spots.
+ * Free for the first 56 members, then a one-time price. The group is the value, so it fills first.
+ * "Members" counts everyone with access (members.paid), free seats included.
+ * A paid tier needs a one-time product in Dodo at exactly this price; its id goes in `productEnv`.
  */
-export const PRICE_TIERS = [
-  { upTo: 50, price: 19, label: "Founder price", productEnv: "DODO_PRODUCT_TIER_1" },
-  { upTo: 150, price: 29, label: "Early price", productEnv: "DODO_PRODUCT_TIER_2" },
-  { upTo: null, price: 49, label: "Lifetime access", productEnv: "DODO_PRODUCT_TIER_3" },
-] as const;
+type PriceTier = { upTo: number | null; price: number; label: string; productEnv?: string };
 
-/** The full price, crossed out next to the current one while a cheaper tier is open. */
-export const FULL_PRICE = PRICE_TIERS[PRICE_TIERS.length - 1].price;
+export const PRICE_TIERS: readonly PriceTier[] = [
+  { upTo: 56, price: 0, label: "Free spot" },
+  { upTo: null, price: 49, label: "Lifetime access", productEnv: "DODO_PRODUCT_ID" },
+];
 
 export type Tier = {
   price: number;
   label: string;
-  /** True while the first (founder) tier is open. */
-  isFounder: boolean;
+  /** True while joining costs nothing: no checkout, access right away. */
+  isFree: boolean;
   productId: string | undefined;
-  /** Size of this tier, e.g. 50 for the first. Null on the last tier. */
+  /** Size of this tier, e.g. 56 for the first. Null on the last tier. */
   size: number | null;
   /** Spots left at this price. Null on the last tier. */
   left: number | null;
   nextPrice: number | null;
 };
 
-export function tierFor(paid: number): Tier {
+export function tierFor(members: number): Tier {
   let from = 0;
   for (let i = 0; i < PRICE_TIERS.length; i++) {
     const t = PRICE_TIERS[i];
-    if (t.upTo === null || paid < t.upTo) {
+    if (t.upTo === null || members < t.upTo) {
       return {
         price: t.price,
         label: t.label,
-        isFounder: i === 0,
-        productId: process.env[t.productEnv],
+        isFree: t.price === 0,
+        productId: t.productEnv ? process.env[t.productEnv] : undefined,
         size: t.upTo === null ? null : t.upTo - from,
-        left: t.upTo === null ? null : t.upTo - paid,
+        left: t.upTo === null ? null : t.upTo - members,
         nextPrice: PRICE_TIERS[i + 1]?.price ?? null,
       };
     }
@@ -45,13 +43,14 @@ export function tierFor(paid: number): Tier {
   throw new Error("PRICE_TIERS must end with an open tier");
 }
 
-/** "$19 for the first 50 members, $29 up to 150, then $49." */
+/** "Free for the first 56 members, then $49 once." */
 export function priceLadderText() {
-  return PRICE_TIERS.map((t, i) =>
-    t.upTo === null ? `then $${t.price}` : i === 0 ? `$${t.price} for the first ${t.upTo} members` : `$${t.price} up to ${t.upTo}`,
-  ).join(", ") + ".";
+  return (
+    PRICE_TIERS.map((t) => {
+      const price = t.price === 0 ? "Free" : `$${t.price} once`;
+      return t.upTo === null ? `then ${price.toLowerCase()}` : `${price} for the first ${t.upTo} members`;
+    }).join(", ") + "."
+  );
 }
-
-export const STARTING_PRICE = PRICE_TIERS[0].price;
 
 export const HOST_HANDLE = process.env.X_HOST_HANDLE || "bretkerrones";

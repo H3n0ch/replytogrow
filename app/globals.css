@@ -100,6 +100,12 @@
     @apply font-sans;
   }
 }
+/* Phones: members get a navigation bar fixed to the bottom (components/user-chip.tsx). Leave room for it. */
+@media (width < 48rem) {
+  body:has([data-member-nav]) {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}
 @layer utilities {
   .bg-grid {
     background-image:
@@ -143,5 +149,21 @@
   @media (prefers-reduced-motion: reduce) {
     .card-leave-like, .card-leave-skip { animation: card-fade-only 300ms ease forwards; }
     @keyframes card-fade-only { to { opacity: 0; } }
+  }
+  /* Footer: the oversized brand mark is extruded into a solid shape and spins slowly around its vertical axis. */
+  .footer-logo-scene { perspective: 900px; --footer-logo-step: min(0.3vw, 1.6px); }
+  .footer-logo-3d {
+    transform-style: preserve-3d;
+    /* Spin around the middle of the stack's depth (16 layers, see site-footer.tsx). */
+    transform-origin: 50% 50% calc(-7.5 * var(--footer-logo-step));
+    transform: rotateX(16deg) rotateY(-34deg);
+    animation: footer-logo-3d 18s linear infinite;
+  }
+  @keyframes footer-logo-3d {
+    from { transform: rotateX(16deg) rotateY(0deg); }
+    to { transform: rotateX(16deg) rotateY(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .footer-logo-3d { animation: none; }
   }
 }

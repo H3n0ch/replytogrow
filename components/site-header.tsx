@@ -12,11 +12,6 @@ export function SiteHeader() {
           <Logo />
           Reply to Grow
         </Link>
-        <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex">
-          <Link href="/founders" className="hover:text-foreground">Founders</Link>
-          <Link href="/matches" className="hover:text-foreground">Matches</Link>
-          <Link href="/my-posts" className="hover:text-foreground">My posts</Link>
-        </nav>
         <div className="ml-auto flex items-center gap-2">
           <Suspense fallback={<SignedOut />}>
             <UserChip fallback={<SignedOut />} />
@@ -33,7 +28,11 @@ function SignedOut() {
       <Button asChild variant="ghost" size="sm">
         <a href="/api/auth/x/start">Sign in</a>
       </Button>
-      <Button asChild size="sm">
+      <Button
+        asChild
+        size="sm"
+        className="bg-brand h-8 rounded-full px-4 text-white shadow-md shadow-primary/25 hover:opacity-95"
+      >
         <a href="/api/auth/x/start">Join now</a>
       </Button>
     </>

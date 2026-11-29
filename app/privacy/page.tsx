@@ -10,19 +10,20 @@ export default function PrivacyPage() {
         <p>We collect as little as we can. Here is everything.</p>
         <h2>From X, when you sign in</h2>
         <p>
-          Your X user id, handle, name, profile picture and follower count. We ask X only for read access to your
-          profile. We do not store your X access token, so we cannot act on your account later.
+          Your public X profile: user id, handle, name, profile picture, bio and follower count. We ask X only for read
+          access. We do not store your X access token, so we cannot act on your account later.
         </p>
         <h2>What you give us</h2>
         <ul className="list-disc space-y-1 pl-5">
-          <li>Your email (private, only for account and seat notices).</li>
-          <li>Your card: display name, niches, one liner, website, stage, bio, what you are looking for.</li>
-          <li>Links to your public posts and replies on X, and the public text of those posts.</li>
+          <li>The niches you pick.</li>
+          <li>Who you pick and skip, and your matches.</li>
+          <li>Links to your own public X posts that you share, and the optional note you add.</li>
+          <li>The time you agreed at checkout that access starts immediately.</li>
         </ul>
         <h2>What other members see</h2>
         <p>
-          Your card, your handle and profile picture, the posts you add to the queue, your points and leaderboard rank.
-          Never your email.
+          Your name, handle, profile picture, bio and niches, and the posts you share. A member only learns that you
+          picked them when they pick you too. We do not look at what you or anyone else does on X.
         </p>
         <h2>Payments</h2>
         <p>
@@ -32,10 +33,9 @@ export default function PrivacyPage() {
         <h2>Where data lives</h2>
         <p>
           In our database at Supabase. The site is hosted on Netlify. We use a session cookie to keep you signed in and
-          nothing else: no ads, no tracking pixels.
+          nothing else: no ads, no tracking pixels. Shared posts are shown with X&apos;s official embed, which is loaded
+          from X when you open your feed.
         </p>
-        <h2>Deleted posts</h2>
-        <p>If you delete a post on X, remove it from your queue in the app or ask us, and we delete our copy.</p>
         <h2>Your rights</h2>
         <p>
           You can ask us to export or delete your data at any time. Message{" "}

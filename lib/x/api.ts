@@ -4,6 +4,7 @@ export type XMe = {
   id: string;
   name: string;
   username: string;
+  description?: string;
   profile_image_url?: string;
   verified_type?: string;
   public_metrics?: { followers_count: number; following_count: number; tweet_count: number };
@@ -11,7 +12,7 @@ export type XMe = {
 
 export async function getMe(accessToken: string): Promise<XMe> {
   const res = await fetch(
-    "https://api.x.com/2/users/me?user.fields=profile_image_url,public_metrics,verified_type",
+    "https://api.x.com/2/users/me?user.fields=description,profile_image_url,public_metrics,verified_type",
     { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" },
   );
   if (!res.ok) throw new Error(`X /2/users/me failed (${res.status}): ${await res.text()}`);

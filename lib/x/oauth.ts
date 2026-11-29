@@ -3,7 +3,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { env } from "@/lib/env";
 
 export const OAUTH_COOKIE = "rtg_oauth";
-// Minimal scopes: /2/users/me needs tweet.read + users.read. No tokens are stored.
+// Read only, minimal scopes: /2/users/me needs tweet.read + users.read. No tokens are stored,
+// so offline.access (a refresh token) is not requested.
 export const SCOPES = ["tweet.read", "users.read"];
 
 const AUTHORIZE_URL = "https://x.com/i/oauth2/authorize";

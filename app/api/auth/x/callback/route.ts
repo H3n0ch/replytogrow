@@ -10,6 +10,7 @@ import {
 } from "@/lib/session";
 import { db } from "@/lib/supabase";
 import { env } from "@/lib/env";
+import { homePath } from "@/lib/member";
 
 function fail(req: NextRequest, reason: string) {
   const res = NextResponse.redirect(new URL(`/?login_error=${encodeURIComponent(reason)}`, req.url));
@@ -33,7 +34,9 @@ export async function GET(req: NextRequest) {
     const me = await getMe(token.access_token);
     const isHost = Boolean(env().X_HOST_USER_ID) && me.id === env().X_HOST_USER_ID;
 
-    // Upsert profile fields only; status/plan/points are never overwritten here.
+    // Upsert public profile fields only; paid/status/plan are never overwritten here.
+    const now = new Date().toISOString();
+    const bio = me.description?.trim();
     const { data: member, error } = await db()
       .from("members")
       .upsert(
@@ -45,25 +48,28 @@ export async function GET(req: NextRequest) {
           followers_count: me.public_metrics?.followers_count ?? null,
           is_premium: Boolean(me.verified_type && me.verified_type !== "none"),
           is_host: isHost,
-          last_login_at: new Date().toISOString(),
+          // Only when X has a bio, so an empty X bio does not wipe an existing one.
+          ...(bio ? { bio } : {}),
+          last_login_at: now,
+          last_active_at: now,
         },
         { onConflict: "x_user_id" },
       )
-      .select("id, handle, status")
+      .select("id, handle, status, paid, niches")
       .single();
     if (error || !member) throw error ?? new Error("member upsert returned nothing");
 
-    let status = member.status as string;
-    if (isHost && status === "pending") {
+    // The host never pays.
+    if (isHost && (!member.paid || member.status === "pending")) {
       await db()
         .from("members")
-        .update({ status: "active", plan: "founding", follows_host: true })
+        .update({ status: "active", plan: "founding", paid: true, paid_at: now })
         .eq("id", member.id);
-      status = "active";
+      member.paid = true;
+      member.status = "active";
     }
 
-    const dest = status === "active" ? "/discover" : "/onboarding";
-    const res = NextResponse.redirect(new URL(dest, req.url));
+    const res = NextResponse.redirect(new URL(homePath(member), req.url));
     res.cookies.delete(OAUTH_COOKIE);
     res.cookies.set(
       SESSION_COOKIE,

@@ -6,6 +6,7 @@ import { db } from "@/lib/supabase";
  * Dodo Payments webhook. In the Dodo dashboard (Developer → Webhooks) add
  * <site>/api/dodo/webhook with the events `payment.succeeded` and `refund.succeeded`,
  * and put the endpoint's signing key in DODO_PAYMENTS_WEBHOOK_KEY.
+ * This is the only place that sets members.paid for a paying member.
  * Each payment is recorded once (payments.payment_id is unique), so retries are no-ops.
  */
 export async function POST(request: Request) {
@@ -25,6 +26,10 @@ export async function POST(request: Request) {
     return new Response("Bad signature", { status: 401 });
   }
 
+  // TODO: remove after confirming the payload shape with one test payment.
+  // Checkout sends metadata { member_id }; it should come back as data.metadata.member_id.
+  console.log("[dodo webhook]", event.type, JSON.stringify((event.data as { metadata?: unknown })?.metadata ?? null));
+
   if (event.type === "refund.succeeded") {
     const refund = event.data;
     if (refund.is_partial) return new Response("partial refund ignored");
@@ -36,7 +41,11 @@ export async function POST(request: Request) {
       .select("member_id")
       .maybeSingle();
     if (payment?.member_id) {
-      await db().from("members").update({ status: "paused" }).eq("id", payment.member_id).eq("plan", "lifetime");
+      await db()
+        .from("members")
+        .update({ paid: false, status: "paused" })
+        .eq("id", payment.member_id)
+        .eq("plan", "lifetime");
     }
     return new Response("ok");
   }
@@ -44,7 +53,10 @@ export async function POST(request: Request) {
   if (event.type !== "payment.succeeded") return new Response("ignored");
   const payment = event.data;
   const memberId = payment.metadata?.member_id;
-  if (typeof memberId !== "string" || !memberId) return new Response("no member");
+  if (typeof memberId !== "string" || !memberId) {
+    console.error("[dodo webhook] payment.succeeded without metadata.member_id", payment.payment_id);
+    return new Response("no member");
+  }
 
   const { error } = await db().from("payments").insert({
     provider: "dodo",
@@ -60,6 +72,8 @@ export async function POST(request: Request) {
   const { error: updateError } = await db()
     .from("members")
     .update({
+      paid: true,
+      paid_at: new Date().toISOString(),
       plan: "lifetime",
       status: "active",
       dodo_customer_id: payment.customer?.customer_id ?? null,
@@ -67,6 +81,7 @@ export async function POST(request: Request) {
     .eq("id", memberId)
     .neq("status", "banned");
   if (updateError) {
+    console.error("[dodo webhook] failed to mark paid", memberId, updateError);
     // Let Dodo retry: remove the record so the retry is not treated as a duplicate.
     await db().from("payments").delete().eq("payment_id", payment.payment_id);
     return new Response("db error", { status: 500 });

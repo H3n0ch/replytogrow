@@ -27,7 +27,6 @@ export type Member = {
   follows_host: boolean;
   plan: "founding" | "lifetime" | null;
   status: "pending" | "active" | "paused" | "banned";
-  points: number;
   is_host: boolean;
   created_at: string;
   email: string | null;
@@ -38,8 +37,10 @@ export type Member = {
   stage: "idea" | "building" | "launched" | "revenue" | null;
   looking_for: string[];
   onboarded_at: string | null;
-  follow_claimed_at: string | null;
-  replies_seen_at: string | null;
-  /** When the member followed or skipped the host's "Your guide" card in Discover (migration 007). */
-  guide_seen_at?: string | null;
+  /** Set by the payment webhook (or the host, for a free seat). Never by the member. */
+  paid: boolean;
+  paid_at: string | null;
+  /** When the member agreed at checkout that access starts immediately (EU withdrawal waiver). */
+  withdrawal_waiver_at: string | null;
+  last_active_at: string | null;
 };

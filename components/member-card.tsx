@@ -14,13 +14,13 @@ export type MemberCardData = {
   niches: string[];
   lookingFor: string[];
   followers?: number | null;
-  /** Niches shared with the viewer, shown as "You both post about ..." */
+  /** Niches shared with the viewer, shown as "You both build ..." */
   sharedNiches?: string[];
 };
 
 /**
- * The card other members see. Used in the onboarding preview and later in the queue.
- * `spotlight` centres everything around a large photo, for the "you're live" moment.
+ * The card other members see: in the swipe deck, on the landing page and on /u/[handle].
+ * `spotlight` centres everything around a large photo (swipe deck).
  */
 export function MemberCard({ m, spotlight = false }: { m: MemberCardData; spotlight?: boolean }) {
   const stage = STAGES.find((s) => s.value === m.stage);
@@ -64,12 +64,10 @@ export function MemberCard({ m, spotlight = false }: { m: MemberCardData; spotli
             {typeof m.followers === "number" && <> · {m.followers.toLocaleString("en-US")} followers</>}
           </p>
         </div>
-        <p className={m.oneLiner ? "font-medium" : "text-muted-foreground italic"}>
-          {m.oneLiner || "What you're building goes here."}
-        </p>
-        {m.bio && <p className="text-sm text-muted-foreground">{m.bio}</p>}
+        {m.oneLiner && <p className="font-medium">{m.oneLiner}</p>}
+        {m.bio && <p className="text-sm whitespace-pre-line text-muted-foreground">{m.bio}</p>}
         {m.sharedNiches && m.sharedNiches.length > 0 && (
-          <p className="text-sm text-primary">You both post about {m.sharedNiches.slice(0, 2).join(" and ")}</p>
+          <p className="text-sm text-primary">You both build {m.sharedNiches.slice(0, 2).join(" and ")}</p>
         )}
         {site && (
           <p className={cn("flex items-center gap-1.5 text-sm text-muted-foreground", spotlight && "justify-center")}>

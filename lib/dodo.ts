@@ -2,9 +2,9 @@ import "server-only";
 import DodoPayments from "dodopayments";
 import { PRICE_TIERS } from "@/lib/pricing";
 
-/** True once the API key and one product per price tier (created in the Dodo dashboard) are set. */
+/** True once the API key and one product per paid price tier (created in the Dodo dashboard) are set. */
 export const DODO_CONFIGURED = Boolean(
-  process.env.DODO_PAYMENTS_API_KEY && PRICE_TIERS.every((t) => process.env[t.productEnv]),
+  process.env.DODO_PAYMENTS_API_KEY && PRICE_TIERS.every((t) => !t.productEnv || process.env[t.productEnv]),
 );
 
 let client: DodoPayments | null = null;

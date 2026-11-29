@@ -20,9 +20,14 @@ async function Settings() {
       <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
         <dt className="text-muted-foreground">Handle</dt><dd>@{m.handle}</dd>
         <dt className="text-muted-foreground">Status</dt><dd>{m.status}</dd>
-        <dt className="text-muted-foreground">Plan</dt><dd>{m.plan ?? "none yet"}</dd>
-        <dt className="text-muted-foreground">Points</dt><dd>{m.points}</dd>
-        <dt className="text-muted-foreground">Card</dt><dd><a href="/onboarding?step=card" className="underline-offset-4 hover:underline">Edit my card</a></dd>
+        <dt className="text-muted-foreground">Access</dt><dd>{m.paid ? "Lifetime" : "Not joined yet"}</dd>
+        <dt className="text-muted-foreground">Niches</dt>
+        <dd>
+          {m.niches?.length ? m.niches.join(", ") : "None yet"} ·{" "}
+          <a href="/onboarding/niche" className="underline-offset-4 hover:underline">Change</a>
+        </dd>
+        <dt className="text-muted-foreground">Profile</dt>
+        <dd className="text-muted-foreground">Name, photo and bio come from X and update when you sign in.</dd>
       </dl>
       <form action="/api/auth/logout" method="post">
         <Button variant="outline" type="submit">Log out</Button>

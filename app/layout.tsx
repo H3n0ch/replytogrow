@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "Reply to Grow",
   description:
-    "Starting on X with 0 followers? Join founders who start at zero too: match, follow each other, and reply to each other's posts.",
+    "Real founders who show up for your posts. X tests every post on a small group first. At 0 followers nobody replies, and it dies. Here, every post you share lands in front of founders in your niche.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

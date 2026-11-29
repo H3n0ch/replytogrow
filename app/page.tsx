@@ -1,12 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import {
-  Check,
-  Compass,
-  HeartHandshake,
-  MessageSquareReply,
-  Search,
-} from "lucide-react";
+import { Check, Quote, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -15,92 +9,84 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import {
-  AvatarStack,
-  AvatarStackFallback,
   CtaButton,
-  LeaderPill,
-  LeaderPillFallback,
-  LeaderboardPreview,
-  LeaderboardPreviewFallback,
-  PriceCounter,
   PricingCard,
   PricingCardFallback,
   PrimaryCta,
+  ProofBar,
+  ProofBarFallback,
 } from "@/components/landing/live";
+import { Features, FeaturesFallback, Steps, StepsFallback } from "@/components/landing/features";
 import { LoginError } from "@/components/landing/login-error";
 import { HeroPreview } from "@/components/landing/hero-preview";
-import { HOST_HANDLE, priceLadderText } from "@/lib/pricing";
+import { HOST_HANDLE, PRICE_TIERS, priceLadderText } from "@/lib/pricing";
 
-const FEATURES = [
-  {
-    icon: Search,
-    title: "Find your people",
-    text: "Founders in your niche, early on, active right now. On X they exist, but you never see them. Here they're all in one place.",
-  },
-  {
-    icon: MessageSquareReply,
-    title: "Get answered",
-    text: "On X a reply to a stranger usually goes nowhere. Here everyone signed up to help each other, so your replies get replies back.",
-  },
-  {
-    icon: HeartHandshake,
-    title: "Don't grow alone",
-    text: "Growing from zero is lonely and most people quit after two weeks. A group on the same path keeps you going.",
-  },
-  {
-    icon: Compass,
-    title: "Built by one of you",
-    text: `@${HOST_HANDLE} started this club to grow from zero too, and shares what works along the way.`,
-  },
-];
-
-const STEPS = [
-  {
-    title: "Like founders",
-    text: "Swipe through founders in your niche. Like the ones you want to grow with.",
-  },
-  {
-    title: "Match",
-    text: "When they like you back, it's a match. Only mutual, never one-sided.",
-  },
-  {
-    title: "Reply and earn",
-    text: "Reply to each other's posts on X, paste the link, and earn points for every verified reply.",
-  },
-];
+const FREE_SPOTS = PRICE_TIERS[0].upTo;
+const PRICE_AFTER = PRICE_TIERS[1].price;
 
 const SAFETY = [
   "You sign in with X. We never see your password.",
   "Read only access. We cannot post, like, follow or DM.",
-  "Nothing is automated. You post every reply yourself.",
-  "Only real replies count. Generic praise gets rejected.",
+  "Nothing is automated. You post everything yourself.",
+  "Give back because you want to. Nobody can demand likes, replies or follows, and members who do are removed.",
   "No bots, no follow trains, no engagement farms.",
+];
+
+const PAINS = [
+  {
+    said: "I post every day and get 0 replies.",
+    answer: "Your posts aren't bad. They just never get a fair shot.",
+  },
+  {
+    said: "Nobody knows I exist.",
+    answer: "Founders at your stage will know you, and you'll know them.",
+  },
+  {
+    said: "Building alone sucks.",
+    answer: "A support group that grows with you.",
+  },
 ];
 
 const FAQ = [
   {
+    q: "Why do my posts get no replies?",
+    a: "X shows a new post to a small group first and spreads it only if people react early. At 0 followers that group is tiny, so good posts go nowhere. Here, founders in your niche see your post while it's fresh.",
+  },
+  {
+    q: "How is this different from an engagement pod?",
+    a: "Nobody is asked to like or reply. You match with founders in your niche, and one shared feed makes sure you actually see each other's posts. Following alone doesn't do that on an algorithmic feed.",
+  },
+  {
     q: "How much does it cost?",
-    a: `One payment, lifetime access, no subscription. The price goes up as the club grows: ${priceLadderText()}`,
+    a: `${priceLadderText()} No subscription.`,
+  },
+  {
+    q: "Why does it cost money later?",
+    a: "The group and the support are the value. The first members build that, so they join free.",
   },
   {
     q: "How do I join?",
-    a: "Sign in with X, set up your card, then pay once. You're in right after the payment. We ask you to sign in first so your payment is linked to your X account.",
+    a: "Sign in with X, pick your niche, start swiping.",
   },
   {
-    q: "What counts as a reply?",
-    a: "A reply from your own account to a post by another member, within 48 hours. It has to say something specific. 'Great post' does not count. Not sure what to say? Ask an AI for help. It keeps the conversation moving, and the others do the same for you.",
+    q: "Do members have to reply to my posts?",
+    a: "No. Every post you share lands in front of your network. What they do with it is up to them.",
   },
   {
-    q: "Is there a limit?",
-    a: "No. Every real reply earns points. The more you engage, the more X shows your posts, so reply as much as you like.",
+    q: "Do you guarantee replies or followers?",
+    a: "No, and nobody honestly can. What we do deliver: you find founders in your niche, and they see the posts you share. At 0 followers on X, that is often nobody.",
+  },
+  {
+    q: "What if there's nobody in my niche yet?",
+    a: "You see the whole community until your niche fills up.",
   },
   {
     q: "What data do you read?",
-    a: "Your public X profile (name, handle, avatar, follower count) and the public posts you paste. Nothing private, no DMs.",
+    a: "Your public X profile (name, handle, avatar, bio). We can't post, like, follow or DM.",
   },
   {
     q: "Can my X account get in trouble?",
-    a: "You post every reply yourself, like any normal user, and the app has read only access, so it never acts on your account. Keep your replies real and you're doing what X wants: actual conversations. And let's face it: at 0 to a few hundred followers, the bigger risk is staying invisible.",
+    a: "We never touch your account and never ask you to trade engagement. You use X like you normally do.",
   },
 ];
 
@@ -120,13 +106,10 @@ export default function Home() {
         <div className="bg-glow absolute inset-0 -z-10" />
         <div className="mx-auto grid max-w-6xl items-center gap-16 px-4 pt-14 pb-20 sm:pt-20 lg:grid-cols-[1.1fr_1fr]">
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-            <Suspense fallback={<LeaderPillFallback />}>
-              <LeaderPill />
-            </Suspense>
-            <h1 className="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-              Starting on X with{" "}
+            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+              Real founders who{" "}
               <span className="relative inline-block whitespace-nowrap text-primary">
-                0 followers?
+                show up
                 <svg
                   aria-hidden
                   viewBox="0 0 300 12"
@@ -141,12 +124,13 @@ export default function Home() {
                     strokeLinecap="round"
                   />
                 </svg>
-              </span>
+              </span>{" "}
+              for your posts.
             </h1>
             <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">
-              Don&apos;t ask 1,000 strangers to follow you. Join founders who
-              start at zero too: match, follow each other, and reply to each
-              other&apos;s posts.
+              X tests every post on a small group first. At 0 followers nobody
+              replies, and it dies. Here, every post you share lands in front
+              of founders in your niche.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
               <Suspense fallback={<CtaButton />}>
@@ -166,12 +150,10 @@ export default function Home() {
             <Suspense fallback={null}>
               <LoginError />
             </Suspense>
-            <div className="mt-10 flex flex-col items-center gap-6 sm:flex-row lg:items-center">
-              <Suspense fallback={<AvatarStackFallback />}>
-                <AvatarStack />
-              </Suspense>
-              <Suspense fallback={null}>
-                <PriceCounter />
+            {/* Live proof bar */}
+            <div className="mt-10">
+              <Suspense fallback={<ProofBarFallback />}>
+                <ProofBar />
               </Suspense>
             </div>
           </div>
@@ -179,126 +161,143 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Why join */}
+      {/* Club */}
       <section className="mx-auto max-w-6xl px-4 pb-24">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            A running club for X.
+          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
+            A support group to get started.
           </h2>
-          <p className="mt-4 text-pretty text-muted-foreground">
-            Anyone can run outside for free. People join a club for the group,
-            the motivation and the routine. Same here: everything below happens
-            on X, you just stop doing it alone.
+          <p className="mt-4 text-lg text-pretty text-muted-foreground">
+            On X, nobody finds you yet. Here, founders at your stage see your
+            posts.{" "}
+            <span className="font-medium text-foreground">
+              Give back what you get: show up for theirs too.
+            </span>
           </p>
         </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="card-soft rounded-2xl p-6">
-              <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
-                <Icon className="size-5" />
-              </span>
-              <p className="mt-4 font-semibold">{title}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-            </div>
+        <Suspense fallback={<FeaturesFallback />}>
+          <Features />
+        </Suspense>
+
+        {/* Why care: what founders say, and the answer */}
+        <ul className="mt-5 grid gap-5 md:grid-cols-3">
+          {PAINS.map(({ said, answer }) => (
+            <li key={said} className="rounded-3xl border border-border/60 bg-card/60 p-6">
+              <p className="text-muted-foreground">&ldquo;{said}&rdquo;</p>
+              <p className="mt-3 font-medium text-pretty">{answer}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {/* 01 How it works */}
       <section id="how" className="bg-muted/60">
         <div className="mx-auto max-w-6xl px-4 py-24">
-          <Eyebrow n="01" label="How it works" />
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Three steps. Every day.
-          </h2>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <div key={s.title} className="card-soft rounded-2xl p-6">
-                <span className="bg-brand grid size-9 place-items-center rounded-full font-mono text-sm font-semibold text-white">
-                  {i + 1}
-                </span>
-                <p className="mt-4 text-lg font-semibold">{s.title}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 02 Leaderboard */}
-      <section className="border-t border-border/60">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-24 md:grid-cols-2">
-          <div>
-            <Eyebrow n="02" label="Leaderboard" />
+          <div className="text-center">
+            <div className="flex justify-center">
+              <Eyebrow n="01" label="Three steps" />
+            </div>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-              The most helpful founders win.
+              How it works
             </h2>
-            <p className="mt-4 text-muted-foreground">
-              Points reset every Monday. The top repliers of the week get the
-              most reach, so showing up beats having a big account.
-            </p>
-            <Button asChild variant="outline" className="mt-6">
-              <Link href="/leaderboard">Full leaderboard</Link>
-            </Button>
           </div>
-          <Suspense fallback={<LeaderboardPreviewFallback />}>
-            <LeaderboardPreview />
+          <Suspense fallback={<StepsFallback />}>
+            <Steps />
           </Suspense>
         </div>
       </section>
 
-      {/* 03 Safety */}
-      <section className="bg-muted/60">
-        <div className="mx-auto max-w-6xl px-4 py-24">
-          <Eyebrow n="03" label="Safety" />
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Not a follow train.
-          </h2>
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-            {SAFETY.map((s) => (
-              <li
-                key={s}
-                className="card-soft flex items-start gap-3 rounded-xl p-4 text-foreground/80"
-              >
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                  <Check className="size-3.5" />
-                </span>
-                {s}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-sm text-muted-foreground">
-            Read the{" "}
-            <Link
-              href="/terms"
-              className="text-foreground underline-offset-4 hover:underline"
-            >
-              Terms
-            </Link>{" "}
-            and{" "}
-            <Link
-              href="/privacy"
-              className="text-foreground underline-offset-4 hover:underline"
-            >
-              Privacy
-            </Link>
-            .
-          </p>
+      {/* Founder story */}
+      <section className="relative overflow-hidden border-t border-border/60">
+        <div className="bg-glow absolute inset-0 -z-10 opacity-70" />
+        <div className="mx-auto max-w-3xl px-4 py-24">
+          {/* Gradient hairline around the card */}
+          <div className="bg-brand rounded-3xl p-px shadow-2xl shadow-primary/15">
+            <figure className="relative rounded-[calc(1.5rem-1px)] bg-card px-6 py-10 sm:px-12 sm:py-12">
+              <Quote aria-hidden className="size-10 fill-primary/15 text-primary/40" />
+              <blockquote className="mt-4 text-xl leading-relaxed font-medium text-pretty sm:text-2xl">
+                &ldquo;I started @{HOST_HANDLE} at 0 followers. Posting into the
+                void is the worst part of building in public.{" "}
+                <span className="text-primary">So I built the group I needed.</span>&rdquo;
+              </blockquote>
+              <figcaption className="mt-8 flex items-center gap-3 border-t border-border/60 pt-6">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`https://unavatar.io/x/${HOST_HANDLE}`}
+                  alt=""
+                  className="size-12 rounded-full bg-muted ring-2 ring-primary/40"
+                />
+                <a
+                  href={`https://x.com/${HOST_HANDLE}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium hover:text-primary"
+                >
+                  @{HOST_HANDLE}
+                </a>
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
-      {/* 04 Pricing */}
+      {/* 02 Safety */}
+      <section className="bg-muted/60">
+        <div className="mx-auto grid max-w-6xl items-start gap-10 px-4 py-24 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+          <div className="lg:sticky lg:top-24">
+            <span className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+              <ShieldCheck className="size-7" />
+            </span>
+            <div className="mt-6">
+              <Eyebrow n="02" label="Safety" />
+            </div>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
+              Not a follow train.
+            </h2>
+            <p className="mt-6 text-sm text-muted-foreground">
+              Read the{" "}
+              <Link
+                href="/terms"
+                className="text-foreground underline underline-offset-4 hover:text-primary"
+              >
+                Terms
+              </Link>{" "}
+              and{" "}
+              <Link
+                href="/privacy"
+                className="text-foreground underline underline-offset-4 hover:text-primary"
+              >
+                Privacy
+              </Link>
+              .
+            </p>
+          </div>
+          <ul className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border bg-card shadow-xl shadow-black/20">
+            {SAFETY.map((s) => (
+              <li key={s} className="flex items-start gap-4 p-5 sm:px-7">
+                <span className="bg-brand mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-white">
+                  <Check className="size-3.5" strokeWidth={3} />
+                </span>
+                <span className="text-foreground/90">{s}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 03 Pricing */}
       <section id="pricing" className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-4 py-24">
           <div className="mx-auto max-w-2xl text-center">
             <div className="flex justify-center">
-              <Eyebrow n="04" label="Pricing" />
+              <Eyebrow n="03" label="Pricing" />
             </div>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              Pay once. Stay for good.
+              Free while the group fills.
             </h2>
             <p className="mt-4 text-pretty text-muted-foreground">
-              The first members get in at the founder price. It goes up as the club grows.
+              $0 for the first {FREE_SPOTS} founders. After that it&apos;s ${PRICE_AFTER} once,
+              because the group and the support are the value.
             </p>
           </div>
           <div className="mt-10">
@@ -309,40 +308,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Founder note */}
-      <section className="border-t border-border/60">
-        <figure className="mx-auto max-w-3xl px-4 py-24">
-          <blockquote className="text-xl leading-relaxed text-pretty sm:text-2xl">
-            &ldquo;Posting into the void is the worst part of building in
-            public. I built this so founders who actually care can find each
-            other, reply for real, and grow together.&rdquo;
-          </blockquote>
-          <figcaption className="mt-6 flex items-center gap-3 text-sm">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://unavatar.io/x/${HOST_HANDLE}`}
-              alt=""
-              className="size-10 rounded-full bg-muted"
-            />
-            <div>
-              <p className="font-medium">Founder, Reply to Grow</p>
-              <a
-                href={`https://x.com/${HOST_HANDLE}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-muted-foreground hover:text-foreground"
-              >
-                @{HOST_HANDLE}
-              </a>
-            </div>
-          </figcaption>
-        </figure>
-      </section>
-
-      {/* 05 FAQ */}
+      {/* 04 FAQ */}
       <section id="faq" className="bg-muted/60">
         <div className="mx-auto max-w-3xl px-4 py-24">
-          <Eyebrow n="05" label="Questions" />
+          <Eyebrow n="04" label="Questions" />
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             Questions, answered.
           </h2>
@@ -363,14 +332,11 @@ export default function Home() {
       <section className="px-4 py-24">
         <div className="bg-brand mx-auto flex max-w-4xl flex-col items-center rounded-3xl px-6 py-16 text-center text-white shadow-2xl shadow-primary/25">
           <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            Your next real reply is one link away.
+            Stop posting into the void.
           </h2>
-          <p className="mt-4 text-white/80">
-            Join the founders who reply to each other every day.
-          </p>
           <div className="mt-8 [&_a]:bg-none [&_a]:bg-white [&_a]:text-primary [&_a]:shadow-black/10">
             <Suspense fallback={<CtaButton />}>
-              <PrimaryCta />
+              <PrimaryCta showPrice={false} />
             </Suspense>
           </div>
           <p className="mt-3 text-xs text-white/70">

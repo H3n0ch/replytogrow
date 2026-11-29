@@ -9,9 +9,6 @@ const schema = z.object({
   X_CLIENT_ID: z.string().min(1),
   X_CLIENT_SECRET: z.string().min(1),
   X_HOST_USER_ID: z.string().optional().default(""),
-  // Optional: "new post in your circle" emails via Resend. Both empty = no emails.
-  RESEND_API_KEY: z.string().optional().default(""),
-  EMAIL_FROM: z.string().optional().default(""),
 });
 
 let cached: z.infer<typeof schema> | null = null;

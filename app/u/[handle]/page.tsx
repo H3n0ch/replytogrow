@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[handle]">) {
   const { handle } = await params;
   return {
     title: `@${handle} on Reply to Grow`,
-    description: `See what @${handle} is building and reply to their posts on X.`,
+    description: `See what @${handle} is building. Real founders who show up for your posts.`,
   };
 }
 
@@ -54,7 +54,7 @@ async function PublicCard({ params }: { params: PageProps<"/u/[handle]">["params
         </Button>
       </div>
       <p className="text-center text-xs text-muted-foreground">
-        Founders replying to founders on X. No bots, no follow trains.
+        Real founders who show up for your posts. No bots, no follow trains.
       </p>
     </div>
   );

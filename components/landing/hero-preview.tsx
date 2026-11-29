@@ -1,4 +1,4 @@
-import { MessageSquareReply, Sparkles, X } from "lucide-react";
+import { Handshake, Send, Sparkles, X } from "lucide-react";
 import { MemberCard, type MemberCardData } from "@/components/member-card";
 
 /** Illustrative sample card. Not a real member, so the hero works before anyone joins. */
@@ -6,10 +6,10 @@ const SAMPLE: MemberCardData = {
   handle: "your_next_match",
   avatarUrl: null,
   displayName: "Your next match",
-  oneLiner: "Building a tool founders actually love.",
+  oneLiner: null,
   website: null,
-  stage: "building",
-  bio: null,
+  stage: null,
+  bio: "Building a tool founders actually love. Shipping in public from day one.",
   niches: ["SaaS", "AI", "Indie hacking"],
   lookingFor: [],
   sharedNiches: ["SaaS"],
@@ -30,7 +30,7 @@ export function HeroPreview() {
             <X className="size-4" /> Skip
           </span>
           <span className="bg-brand flex h-12 items-center justify-center gap-2 rounded-xl font-medium text-white shadow-lg shadow-primary/25">
-            Match
+            <Handshake className="size-4" /> Match
           </span>
         </div>
       </div>
@@ -40,15 +40,15 @@ export function HeroPreview() {
         <span className="bg-brand grid size-6 place-items-center rounded-full text-white">
           <Sparkles className="size-3.5" />
         </span>
-        It&apos;s a match!
+        It&apos;s a match
       </div>
       <div className="absolute -right-3 bottom-24 flex items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-sm shadow-xl sm:-right-10">
         <span className="grid size-7 place-items-center rounded-full bg-highlight/15 text-highlight">
-          <MessageSquareReply className="size-4" />
+          <Send className="size-4" />
         </span>
         <span>
-          <span className="font-medium">New reply</span>
-          <span className="block text-xs text-muted-foreground">+10 points</span>
+          <span className="font-medium">Post shared</span>
+          <span className="block text-xs text-muted-foreground">Your network sees it</span>
         </span>
       </div>
     </div>
