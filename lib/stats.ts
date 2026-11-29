@@ -1,8 +1,27 @@
 import "server-only";
 import { db } from "@/lib/supabase";
 import { hasDatabase } from "@/lib/env";
+import { tierFor } from "@/lib/pricing";
 
 /** Public stats for the landing page. Every function falls back safely when the DB is not set up. */
+
+/** Successful, not refunded payments. Each one uses up a spot in the current price tier. */
+export async function getPaidCount(): Promise<number> {
+  if (!hasDatabase()) return 0;
+  try {
+    const { count } = await db()
+      .from("payments")
+      .select("id", { count: "exact", head: true })
+      .is("refunded_at", null);
+    return count ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+export async function getCurrentTier() {
+  return tierFor(await getPaidCount());
+}
 
 export type PublicMember = { handle: string; name: string | null; avatar_url: string | null };
 

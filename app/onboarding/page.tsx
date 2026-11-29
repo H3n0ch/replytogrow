@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Infinity as InfinityIcon, Loader2, Lock, Zap } from "lucide-react";
+import { PayButton } from "@/components/onboarding/pay-button";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/page-shell";
 import { CardForm } from "@/components/onboarding/card-form";
 import { requireMember } from "@/lib/member";
-import { HOST_HANDLE, pricing } from "@/lib/pricing";
+import { FULL_PRICE, HOST_HANDLE } from "@/lib/pricing";
+import { getCurrentTier } from "@/lib/stats";
+import { PRICING_INCLUDES, PriceCounterView } from "@/components/landing/live";
 import type { Member } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { shareCardUrl } from "@/lib/share";
@@ -50,7 +53,7 @@ async function Onboarding({ searchParams }: { searchParams: PageProps<"/onboardi
           </div>
           {step !== "live" && (
             <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-              {{ card: "Set up your card", seat: "Your seat" }[step]}
+              {{ card: "Set up your card", seat: m.status === "active" ? "Your seat" : "Claim your seat" }[step]}
             </h1>
           )}
           {step === "card" && (
@@ -81,17 +84,12 @@ async function Onboarding({ searchParams }: { searchParams: PageProps<"/onboardi
         />
       )}
       {step === "live" && <LiveStep m={m} />}
-      {sp.paid === "1" && m.status !== "active" && (
-        <p className="mb-6 max-w-xl rounded-lg border border-primary/40 bg-primary/5 px-4 py-2 text-sm">
-          Payment received. Your access unlocks in a few seconds, refresh this page.
-        </p>
-      )}
       {sp.pay && (
         <p className="mb-6 max-w-xl rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-2 text-sm text-destructive">
           {sp.pay === "unavailable" ? "Checkout is not set up yet. Please try again later." : "Checkout failed. Please try again."}
         </p>
       )}
-      {step === "seat" && <SeatStep m={m} />}
+      {step === "seat" && <SeatStep m={m} justPaid={sp.paid === "1"} />}
     </>
   );
 }
@@ -127,18 +125,7 @@ function Steps({ current }: { current: Step }) {
 
 function LiveStep({ m }: { m: Member }) {
   const handle = m.handle;
-  const card: MemberCardData = {
-    handle,
-    avatarUrl: m.avatar_url,
-    displayName: m.display_name ?? m.name,
-    oneLiner: m.one_liner,
-    website: m.website,
-    stage: m.stage,
-    bio: m.bio,
-    niches: m.niches ?? [],
-    lookingFor: m.looking_for ?? [],
-    followers: m.followers_count,
-  };
+  const card = toCardData(m);
 
   return (
     <div className="relative isolate mx-auto flex max-w-md flex-col items-center pb-8 text-center">
@@ -178,7 +165,20 @@ function LiveStep({ m }: { m: Member }) {
   );
 }
 
-async function SeatStep({ m }: { m: Member }) {
+async function SeatStep({ m, justPaid }: { m: Member; justPaid: boolean }) {
+  // Back from Dodo, but the webhook hasn't activated the member yet (usually a few seconds).
+  if (justPaid && m.status === "pending") {
+    return (
+      <div className="mx-auto max-w-md space-y-4 rounded-3xl border border-primary/40 bg-card p-8 text-center shadow-2xl shadow-primary/10">
+        <Loader2 className="mx-auto size-8 animate-spin text-primary" />
+        <p className="text-lg font-medium">Payment received</p>
+        <p className="text-muted-foreground">Unlocking your seat. This takes a few seconds.</p>
+        <Button asChild variant="outline" className="h-11 w-full rounded-xl">
+          <Link href="/onboarding?paid=1">Check again</Link>
+        </Button>
+      </div>
+    );
+  }
   if (m.status === "active") {
     return (
       <div className="max-w-xl space-y-4 rounded-2xl border border-primary/40 bg-primary/5 p-6">
@@ -200,18 +200,86 @@ async function SeatStep({ m }: { m: Member }) {
     );
   }
 
+  const tier = await getCurrentTier();
+  const discounted = tier.price < FULL_PRICE;
   return (
-    <div className="max-w-xl space-y-4 rounded-2xl border border-border/60 bg-card/60 p-6">
-      <p className="text-lg font-medium">Join Reply to Grow</p>
-      <p className="text-muted-foreground">
-        Lifetime access for <span className="font-medium text-foreground">${pricing.lifetimePrice}</span>, pay once.
-      </p>
-      <form action="/api/checkout" method="post">
-        <Button type="submit" size="lg" className="h-11 px-5">
-          Get lifetime access for ${pricing.lifetimePrice} <ArrowRight />
-        </Button>
-      </form>
-      <p className="text-xs text-muted-foreground">Secure checkout by Dodo Payments. One payment, no subscription.</p>
+    <div className="grid items-start gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
+      {/* Their card: what they're about to unlock */}
+      <div className="order-2 lg:order-1">
+        <p className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
+          <span className="grid size-5 place-items-center rounded-full bg-primary/10 text-primary">
+            <Check className="size-3" />
+          </span>
+          Your card is ready. Members see it as soon as you join.
+        </p>
+        <MemberCard m={toCardData(m)} />
+        <Link
+          href="/onboarding?step=card"
+          className="mt-3 inline-block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Edit card
+        </Link>
+      </div>
+
+      {/* Payment panel */}
+      <div className="order-1 rounded-3xl border border-primary/40 bg-card p-6 shadow-2xl shadow-primary/10 sm:p-8 lg:order-2">
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-semibold">One step left</p>
+          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{tier.label}</span>
+        </div>
+
+        <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          {discounted && <span className="text-2xl text-muted-foreground line-through">${FULL_PRICE}</span>}
+          <span className="text-5xl font-semibold tracking-tight">${tier.price}</span>
+          <span className="text-sm text-muted-foreground">once · lifetime access</span>
+        </p>
+
+        <div className="mt-5">
+          <PriceCounterView tier={tier} />
+        </div>
+
+        <ul className="mt-6 space-y-2.5 border-t border-border/60 pt-6 text-sm">
+          {PRICING_INCLUDES.map((f) => (
+            <li key={f} className="flex items-start gap-2.5">
+              <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                <Check className="size-3" />
+              </span>
+              {f}
+            </li>
+          ))}
+        </ul>
+
+        <form action="/api/checkout" method="post" className="mt-8">
+          <PayButton label={tier.isFounder ? "Claim my founder spot" : "Join the club"} />
+        </form>
+
+        <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <li className="flex items-center gap-1.5">
+            <Lock className="size-3" /> Secure checkout by Dodo
+          </li>
+          <li className="flex items-center gap-1.5">
+            <InfinityIcon className="size-3" /> One payment, no subscription
+          </li>
+          <li className="flex items-center gap-1.5">
+            <Zap className="size-3" /> Access right after paying
+          </li>
+        </ul>
+      </div>
     </div>
   );
+}
+
+function toCardData(m: Member): MemberCardData {
+  return {
+    handle: m.handle,
+    avatarUrl: m.avatar_url,
+    displayName: m.display_name ?? m.name,
+    oneLiner: m.one_liner,
+    website: m.website,
+    stage: m.stage,
+    bio: m.bio,
+    niches: m.niches ?? [],
+    lookingFor: m.looking_for ?? [],
+    followers: m.followers_count,
+  };
 }

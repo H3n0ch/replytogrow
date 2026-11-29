@@ -1,5 +1,5 @@
 import { PageShell } from "@/components/page-shell";
-import { HOST_HANDLE, pricing } from "@/lib/pricing";
+import { HOST_HANDLE, priceLadderText } from "@/lib/pricing";
 
 export const metadata = { title: "Terms | Reply to Grow" };
 
@@ -34,9 +34,10 @@ export default function TermsPage() {
         </p>
         <h2>Pricing</h2>
         <p>
-          Access is a one time payment of ${pricing.lifetimePrice} for lifetime access to the service as it exists, processed by Dodo Payments as
-          merchant of record. &quot;Lifetime&quot; means for as long as Reply to Grow operates. Refunds are available
-          within 14 days of purchase if you have not used the service; contact us on X.
+          Access is a one time payment for lifetime access to the service as it exists, processed by Dodo Payments as
+          merchant of record. The price depends on how many members have paid: {priceLadderText()} The price shown at
+          checkout is the price you pay. &quot;Lifetime&quot; means for as long as Reply to Grow operates. Access starts
+          right after payment, so payments are non-refundable.
         </p>
         <h2>No guarantees</h2>
         <p>

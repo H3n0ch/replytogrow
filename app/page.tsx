@@ -22,11 +22,14 @@ import {
   LeaderPillFallback,
   LeaderboardPreview,
   LeaderboardPreviewFallback,
-  PriceNote,
+  PriceCounter,
+  PricingCard,
+  PricingCardFallback,
+  PrimaryCta,
 } from "@/components/landing/live";
 import { LoginError } from "@/components/landing/login-error";
 import { HeroPreview } from "@/components/landing/hero-preview";
-import { HOST_HANDLE, pricing } from "@/lib/pricing";
+import { HOST_HANDLE, priceLadderText } from "@/lib/pricing";
 
 const FEATURES = [
   {
@@ -77,7 +80,11 @@ const SAFETY = [
 const FAQ = [
   {
     q: "How much does it cost?",
-    a: `A one time payment of $${pricing.lifetimePrice} for lifetime access. No subscription.`,
+    a: `One payment, lifetime access, no subscription. The price goes up as the club grows: ${priceLadderText()}`,
+  },
+  {
+    q: "How do I join?",
+    a: "Sign in with X, set up your card, then pay once. You're in right after the payment. We ask you to sign in first so your payment is linked to your X account.",
   },
   {
     q: "What counts as a reply?",
@@ -142,7 +149,9 @@ export default function Home() {
               other&apos;s posts.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
-              <CtaButton />
+              <Suspense fallback={<CtaButton />}>
+                <PrimaryCta />
+              </Suspense>
               <Button
                 asChild
                 variant="outline"
@@ -161,7 +170,9 @@ export default function Home() {
               <Suspense fallback={<AvatarStackFallback />}>
                 <AvatarStack />
               </Suspense>
-              <PriceNote />
+              <Suspense fallback={null}>
+                <PriceCounter />
+              </Suspense>
             </div>
           </div>
           <HeroPreview />
@@ -276,6 +287,28 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 04 Pricing */}
+      <section id="pricing" className="border-t border-border/60">
+        <div className="mx-auto max-w-6xl px-4 py-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <div className="flex justify-center">
+              <Eyebrow n="04" label="Pricing" />
+            </div>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              Pay once. Stay for good.
+            </h2>
+            <p className="mt-4 text-pretty text-muted-foreground">
+              The first members get in at the founder price. It goes up as the club grows.
+            </p>
+          </div>
+          <div className="mt-10">
+            <Suspense fallback={<PricingCardFallback />}>
+              <PricingCard />
+            </Suspense>
+          </div>
+        </div>
+      </section>
+
       {/* Founder note */}
       <section className="border-t border-border/60">
         <figure className="mx-auto max-w-3xl px-4 py-24">
@@ -306,10 +339,10 @@ export default function Home() {
         </figure>
       </section>
 
-      {/* 04 FAQ */}
+      {/* 05 FAQ */}
       <section id="faq" className="bg-muted/60">
         <div className="mx-auto max-w-3xl px-4 py-24">
-          <Eyebrow n="04" label="Questions" />
+          <Eyebrow n="05" label="Questions" />
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             Questions, answered.
           </h2>
@@ -336,7 +369,9 @@ export default function Home() {
             Join the founders who reply to each other every day.
           </p>
           <div className="mt-8 [&_a]:bg-none [&_a]:bg-white [&_a]:text-primary [&_a]:shadow-black/10">
-            <CtaButton />
+            <Suspense fallback={<CtaButton />}>
+              <PrimaryCta />
+            </Suspense>
           </div>
           <p className="mt-3 text-xs text-white/70">
             Sign in with X. Read only. Nothing automated.

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/supabase";
 import { DODO_CONFIGURED, dodo } from "@/lib/dodo";
+import { getCurrentTier } from "@/lib/stats";
 
 const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
 
@@ -19,9 +20,12 @@ export async function POST(req: NextRequest) {
 
   if (!DODO_CONFIGURED) return NextResponse.redirect(new URL("/onboarding?pay=unavailable", req.url), 303);
 
+  // Price of the current tier; whoever opened checkout before a tier filled still pays that price.
+  const tier = await getCurrentTier();
+
   try {
     const checkout = await dodo().checkoutSessions.create({
-      product_cart: [{ product_id: process.env.DODO_LIFETIME_PRODUCT_ID!, quantity: 1 }],
+      product_cart: [{ product_id: tier.productId!, quantity: 1 }],
       customer: me.email ? { email: me.email } : null,
       metadata: { member_id: me.id },
       return_url: `${appUrl()}/onboarding?paid=1`,

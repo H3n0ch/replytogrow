@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getRecentMembers, getWeeklyLeaders } from "@/lib/stats";
-import { HOST_HANDLE, pricing } from "@/lib/pricing";
+import { getCurrentTier, getRecentMembers, getWeeklyLeaders } from "@/lib/stats";
+import { FULL_PRICE, HOST_HANDLE, type Tier } from "@/lib/pricing";
 
 /* Live islands for the landing page. Each one must render inside <Suspense>. */
 
@@ -41,22 +41,115 @@ export function LiveDot() {
   );
 }
 
-export function CtaButton({ size = "lg" }: { size?: "lg" | "default" }) {
+export async function PrimaryCta({ size = "lg" }: { size?: "lg" | "default" }) {
+  await connection();
+  const tier = await getCurrentTier();
+  return <CtaButton founder={tier.isFounder} size={size} />;
+}
+
+/** No price on the button; the price lives in the pricing section. */
+export function CtaButton({ founder = false, size = "lg" }: { founder?: boolean; size?: "lg" | "default" }) {
   return (
     <Button asChild size={size} className="bg-brand h-11 rounded-xl px-5 text-base text-white shadow-lg shadow-primary/25 hover:opacity-95">
       <a href="/api/auth/x/start">
-        Join for ${pricing.lifetimePrice}
+        {founder ? "Claim a founder spot" : "Join the club"}
         <ArrowRight />
       </a>
     </Button>
   );
 }
 
-export function PriceNote() {
+export const PRICING_INCLUDES = [
+  "Swipe and match with founders in your niche",
+  "Members reply to your posts on X",
+  "Weekly leaderboard for extra reach",
+  "One payment, no subscription",
+];
+
+const JOIN_STEPS = ["Sign in with X", "Set up your card", "Pay once, you're in"];
+
+export async function PricingCard() {
+  await connection();
+  return <PricingCardView tier={await getCurrentTier()} />;
+}
+
+export function PricingCardView({ tier }: { tier: Tier }) {
+  const discounted = tier.price < FULL_PRICE;
   return (
-    <p className="text-sm text-muted-foreground">
-      <span className="font-medium text-foreground">${pricing.lifetimePrice}</span> once. Lifetime access, no subscription.
-    </p>
+    <div className="mx-auto w-full max-w-md rounded-3xl border border-primary/40 bg-card p-8 shadow-2xl shadow-primary/10">
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-semibold">Lifetime access</p>
+        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{tier.label}</span>
+      </div>
+      <p className="mt-6 flex items-baseline gap-3">
+        {discounted && <span className="text-2xl text-muted-foreground line-through">${FULL_PRICE}</span>}
+        <span className="text-5xl font-semibold tracking-tight">${tier.price}</span>
+        <span className="text-sm text-muted-foreground">one time</span>
+      </p>
+      <div className="mt-5">
+        <PriceCounterView tier={tier} />
+      </div>
+      <ul className="mt-6 space-y-2.5 text-sm">
+        {PRICING_INCLUDES.map((f) => (
+          <li key={f} className="flex items-start gap-2.5">
+            <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+              <Check className="size-3" />
+            </span>
+            {f}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-8 [&_a]:w-full">
+        <CtaButton founder={tier.isFounder} />
+      </div>
+      <ol className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
+        {JOIN_STEPS.map((s, i) => (
+          <li key={s}>
+            <span className="mx-auto mb-1 grid size-6 place-items-center rounded-full bg-muted font-mono text-foreground">
+              {i + 1}
+            </span>
+            {s}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+export function PricingCardFallback() {
+  return <div className="mx-auto h-[34rem] w-full max-w-md animate-pulse rounded-3xl bg-muted/40" />;
+}
+
+export async function PriceCounter() {
+  await connection();
+  return <PriceCounterView tier={await getCurrentTier()} />;
+}
+
+/** "13 of 50 spots left at $19 · then $29" with a progress bar; plain price on the last tier. */
+export function PriceCounterView({ tier }: { tier: Tier }) {
+  if (tier.left === null || tier.size === null) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">${tier.price}</span> once. Lifetime access, no subscription.
+      </p>
+    );
+  }
+  const pct = Math.round(((tier.size - tier.left) / tier.size) * 100);
+  return (
+    <div className="w-full max-w-xs space-y-2">
+      <p className="text-sm">
+        <span className="font-semibold text-primary">
+          {tier.left} of {tier.size}
+        </span>{" "}
+        <span className="text-muted-foreground">
+          spots left at ${tier.price}
+          {tier.nextPrice && ` · then $${tier.nextPrice}`}
+        </span>
+      </p>
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+        <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(pct, 3)}%` }} />
+      </div>
+    </div>
   );
 }
 

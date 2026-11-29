@@ -14,6 +14,7 @@ import {
   togglePostHidden,
 } from "@/app/admin/actions";
 import { requireHost } from "@/lib/host";
+import { getCurrentTier } from "@/lib/stats";
 import { db } from "@/lib/supabase";
 import { hoursAgoIso, timeAgo } from "@/lib/time";
 
@@ -65,7 +66,8 @@ async function Admin() {
   await requireHost();
   const since = hoursAgoIso(24);
 
-  const [{ data: members }, { data: pending }, { data: rejected }, { data: posts }] = await Promise.all([
+  const [tier, { data: members }, { data: pending }, { data: rejected }, { data: posts }] = await Promise.all([
+    getCurrentTier(),
     db()
       .from("members")
       .select(
@@ -90,8 +92,9 @@ async function Admin() {
 
   return (
     <div className="space-y-14">
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <Stat label="Paid members" value={all.filter((m) => m.plan === "lifetime").length} />
+        <Stat label="Price now" value={tier.left === null ? `$${tier.price}` : `$${tier.price} · ${tier.left} left`} />
         <Stat label="Active members" value={all.filter((m) => m.status === "active").length} />
         <Stat label="Waiting for approval" value={waiting.length} />
         <Stat label="Replies to review" value={pendingReplies.length} />
