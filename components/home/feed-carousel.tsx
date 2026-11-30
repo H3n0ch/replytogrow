@@ -87,7 +87,10 @@ export function FeedCarousel({ title, children }: { title: string; children: Rea
         ref={track}
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className="-mx-4 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto scroll-smooth px-4 pb-2 outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring/50 [&::-webkit-scrollbar]:hidden"
+        // Break out of the page column to the full viewport so neighbouring posts flow off the screen edge.
+        // Side padding lets the first and last post sit centred in line with the column.
+        style={{ "--slide": "min(40rem, calc(100vw - 4rem))" } as React.CSSProperties}
+        className="mx-[calc(50%-50vw)] flex snap-x snap-mandatory items-start gap-4 overflow-x-auto scroll-smooth px-[calc((100vw-var(--slide))/2)] pb-2 outline-none scrollbar-none focus-visible:ring-2 focus-visible:ring-ring/50 [&::-webkit-scrollbar]:hidden"
       >
         {slides.map((slide, i) => (
           <li
@@ -96,9 +99,8 @@ export function FeedCarousel({ title, children }: { title: string; children: Rea
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${count}`}
             className={cn(
-              "shrink-0 snap-center transition-opacity duration-300",
-              count > 1 ? "basis-[88%] sm:basis-[85%]" : "basis-full",
-              i !== active && "opacity-50",
+              "w-(--slide) shrink-0 snap-center transition-[opacity,scale] duration-300",
+              i !== active && "scale-[0.97] opacity-60",
             )}
           >
             {slide}

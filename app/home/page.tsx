@@ -16,10 +16,13 @@ export const metadata = { title: "Home | Reply to Grow" };
 
 export default function HomePage() {
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-10">
-      <Suspense fallback={<PageSkeleton />}>
-        <Home />
-      </Suspense>
+    // overflow-x-clip trims the full-bleed carousel to the visible page (100vw includes the scrollbar).
+    <div className="w-full overflow-x-clip">
+      <div className="mx-auto w-full max-w-2xl px-4 py-10">
+        <Suspense fallback={<PageSkeleton />}>
+          <Home />
+        </Suspense>
+      </div>
     </div>
   );
 }
