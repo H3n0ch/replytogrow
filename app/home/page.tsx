@@ -10,10 +10,10 @@ import { TweetEmbed } from "@/components/home/tweet-embed";
 import { FeedCarousel } from "@/components/home/feed-carousel";
 import { CheckReplies } from "@/components/home/check-replies";
 import { requirePaidMember } from "@/lib/member";
-import { getNetworkCount, getQueue, type QueueItem } from "@/lib/network";
+import { getMyLatestPost, getNetworkCount, getQueue, type MyPost, type QueueItem } from "@/lib/network";
 import { timeAgo } from "@/lib/time";
 
-export const metadata = { title: "Home | Reply to Grow" };
+export const metadata = { title: "Home | Reply to Grow X" };
 
 export default function HomePage() {
   return (
@@ -31,7 +31,11 @@ export default function HomePage() {
 async function Home() {
   const m = await requirePaidMember();
   if (!m.niches?.length) redirect("/onboarding/niche");
-  const [queue, network] = await Promise.all([getQueue(m.id), getNetworkCount(m.id)]);
+  const [queue, network, myPost] = await Promise.all([
+    getQueue(m.id),
+    getNetworkCount(m.id),
+    getMyLatestPost(m.id),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -49,12 +53,16 @@ async function Home() {
       </div>
 
       <div className="space-y-3">
-        <ShareCard
-          handle={m.handle}
-          credits={m.credits ?? 0}
-          progress={m.reply_progress ?? 0}
-          unlimited={m.is_host}
-        />
+        {/* Side by side on wider screens, stacked on phones. */}
+        <div className={myPost ? "grid items-start gap-3 md:grid-cols-2" : undefined}>
+          <ShareCard
+            handle={m.handle}
+            credits={m.credits ?? 0}
+            progress={m.reply_progress ?? 0}
+            unlimited={m.is_host}
+          />
+          {myPost && <MyPostCard post={myPost} network={network} />}
+        </div>
         {network === 0 && (
           <p className="text-sm text-muted-foreground">
             Posts you share go to the reply queue. Matches and founders in your niche see them first.{" "}
@@ -87,6 +95,31 @@ async function Home() {
         )}
       </div>
     </div>
+  );
+}
+
+function MyPostCard({ post, network }: { post: MyPost; network: number }) {
+  return (
+    <article className="space-y-3 rounded-2xl border border-primary/30 bg-card p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          {post.live && <span className="size-2 animate-pulse rounded-full bg-primary" aria-hidden />}
+          {post.live ? "Your post is live in the reply queue" : "Your last post (out of the queue)"}
+        </p>
+        <span className="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-xs text-secondary-foreground">
+          {post.reply_count} {post.reply_count === 1 ? "reply" : "replies"}
+        </span>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Shared {timeAgo(post.created_at)}
+        {post.live &&
+          (network > 0
+            ? ` · your ${network} ${network === 1 ? "match sees" : "matches see"} it first`
+            : " · founders in your niche see it")}
+      </p>
+      {post.note && <p className="text-sm whitespace-pre-line">{post.note}</p>}
+      <TweetEmbed url={post.url} />
+    </article>
   );
 }
 

@@ -16,7 +16,7 @@ export function LiveDot() {
   );
 }
 
-/** "Claim a free spot" in the hero, "Join now, $49" once the free spots are gone. `showPrice={false}` for the closing call to action. */
+/** "Claim a free spot" in the hero, "Join now, $19" once the free spots are gone. `showPrice={false}` for the closing call to action. */
 export async function PrimaryCta({ showPrice = true }: { showPrice?: boolean }) {
   await connection();
   const tier = await getCurrentTier();

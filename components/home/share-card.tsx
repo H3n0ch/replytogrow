@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NOTE_MAX } from "@/lib/profile";
 import { shareLatestPost, sharePost, type ShareResult } from "@/app/home/actions";
-import { TweetEmbed } from "@/components/home/tweet-embed";
 
 /**
  * "Share my latest post": one click reads the member's newest X post and puts it in the reply queue.
@@ -119,7 +118,6 @@ export function ShareCard({
             {result.message}
           </p>
           {result.reconnect && <ReconnectButton />}
-          {result.ok && result.url && <TweetEmbed url={result.url} />}
         </div>
       )}
     </div>

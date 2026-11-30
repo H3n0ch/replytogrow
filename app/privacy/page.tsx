@@ -1,7 +1,7 @@
 import { PageShell } from "@/components/page-shell";
 import { HOST_HANDLE } from "@/lib/pricing";
 
-export const metadata = { title: "Privacy | Reply to Grow" };
+export const metadata = { title: "Privacy | Reply to Grow X" };
 
 export default function PrivacyPage() {
   return (

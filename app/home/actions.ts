@@ -26,7 +26,13 @@ async function share(memberId: string, url: string, note: string | null): Promis
   });
   if (error) {
     // P0001 = raised on purpose by the function, with a message meant for the member.
-    if (error.code === "P0001") return { ok: false, message: error.message };
+    if (error.code === "P0001") {
+      // Not a failure from the member's view: the post is already out there (shown below the card).
+      if (error.message === "This post was already shared") {
+        return { ok: true, message: "This post is already in the reply queue. Post something new on X to share again." };
+      }
+      return { ok: false, message: error.message };
+    }
     console.error("[share_post]", error);
     return { ok: false, message: "Could not share the post. Please try again." };
   }

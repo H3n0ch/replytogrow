@@ -139,3 +139,29 @@ export async function markMatchesSeen(memberId: string, matchId?: string) {
   }
   await Promise.all([a, b]);
 }
+
+export type MyPost = {
+  id: string;
+  url: string;
+  note: string | null;
+  created_at: string;
+  reply_count: number;
+  /** Still shown to others in the reply queue (the queue keeps posts for 7 days). */
+  live: boolean;
+};
+
+/** The member's most recently shared post, so they can see it is out there. */
+export async function getMyLatestPost(memberId: string): Promise<MyPost | null> {
+  const { data, error } = await db()
+    .from("posts")
+    .select("id, url, note, created_at, reply_count")
+    .eq("member_id", memberId)
+    .eq("hidden", false)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) console.error("[my latest post]", error);
+  if (!data) return null;
+  const live = Date.now() - new Date(data.created_at as string).getTime() < 7 * 24 * 60 * 60 * 1000;
+  return { ...(data as Omit<MyPost, "live">), live };
+}

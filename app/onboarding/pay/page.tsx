@@ -11,7 +11,7 @@ import { getNichePreview } from "@/lib/network";
 import { HOST_HANDLE } from "@/lib/pricing";
 import { getCurrentTier, getPublicStats } from "@/lib/stats";
 
-export const metadata = { title: "Claim your spot | Reply to Grow" };
+export const metadata = { title: "Claim your spot | Reply to Grow X" };
 
 export default function PayPage() {
   return (

@@ -1,13 +1,16 @@
 /**
- * Free for the first 56 members, then a one-time price. The group is the value, so it fills first.
- * "Members" counts everyone with access (members.paid), free seats included.
+ * Free for the first 56 members, then a one-time price that rises as the group fills:
+ * $19 for the first 50 paying members, $29 for paying members 51-150, then $49.
+ * "Members" counts everyone with access (members.paid), free seats included, so `upTo` is cumulative.
  * A paid tier needs a one-time product in Dodo at exactly this price; its id goes in `productEnv`.
  */
 type PriceTier = { upTo: number | null; price: number; label: string; productEnv?: string };
 
 export const PRICE_TIERS: readonly PriceTier[] = [
   { upTo: 56, price: 0, label: "Free spot" },
-  { upTo: null, price: 49, label: "Lifetime access", productEnv: "DODO_PRODUCT_ID" },
+  { upTo: 56 + 50, price: 19, label: "Early price", productEnv: "DODO_PRODUCT_TIER_1" },
+  { upTo: 56 + 150, price: 29, label: "Launch price", productEnv: "DODO_PRODUCT_TIER_2" },
+  { upTo: null, price: 49, label: "Lifetime access", productEnv: "DODO_PRODUCT_TIER_3" },
 ];
 
 export type Tier = {
@@ -43,14 +46,18 @@ export function tierFor(members: number): Tier {
   throw new Error("PRICE_TIERS must end with an open tier");
 }
 
-/** "Free for the first 56 members, then $49 once." */
+/** "Free for the first 56 members, $19 once for the next 50, $29 once for the next 100, then $49 once." */
 export function priceLadderText() {
-  return (
-    PRICE_TIERS.map((t) => {
-      const price = t.price === 0 ? "Free" : `$${t.price} once`;
-      return t.upTo === null ? `then ${price.toLowerCase()}` : `${price} for the first ${t.upTo} members`;
-    }).join(", ") + "."
-  );
+  let from = 0;
+  const parts = PRICE_TIERS.map((t, i) => {
+    const price = t.price === 0 ? "free" : `$${t.price} once`;
+    if (t.upTo === null) return `then ${price}`;
+    const size = t.upTo - from;
+    from = t.upTo;
+    return i === 0 ? `${price} for the first ${size} members` : `${price} for the next ${size}`;
+  });
+  const text = parts.join(", ") + ".";
+  return text[0].toUpperCase() + text.slice(1);
 }
 
 export const HOST_HANDLE = process.env.X_HOST_HANDLE || "bretkerrones";

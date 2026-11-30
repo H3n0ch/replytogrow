@@ -6,7 +6,7 @@ import { ConfirmingPayment } from "@/components/swipe/confirming-payment";
 import { hasAccess, requireMember } from "@/lib/member";
 import { getNetworkCount, getSwipeDeck } from "@/lib/network";
 
-export const metadata = { title: "Swipe | Reply to Grow" };
+export const metadata = { title: "Swipe | Reply to Grow X" };
 
 export default function SwipePage({ searchParams }: PageProps<"/swipe">) {
   return (
