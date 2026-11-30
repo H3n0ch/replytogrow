@@ -43,4 +43,8 @@ export type Member = {
   /** When the member agreed at checkout that access starts immediately (EU withdrawal waiver). */
   withdrawal_waiver_at: string | null;
   last_active_at: string | null;
+  /** Posts the member can share now. 2 verified replies earn 1. */
+  credits: number;
+  /** Verified replies toward the next credit (0 or 1). */
+  reply_progress: number;
 };

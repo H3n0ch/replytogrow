@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { OAUTH_COOKIE, exchangeCode } from "@/lib/x/oauth";
 import { getMe, largeAvatar } from "@/lib/x/api";
+import { saveTokens } from "@/lib/x/tokens";
 import {
   SESSION_COOKIE,
   cookieBase,
@@ -58,6 +59,9 @@ export async function GET(req: NextRequest) {
       .select("id, handle, status, paid, niches")
       .single();
     if (error || !member) throw error ?? new Error("member upsert returned nothing");
+
+    // Kept (encrypted) for "Share my latest post" and "Check my replies".
+    await saveTokens(member.id, token);
 
     // The host never pays.
     if (isHost && (!member.paid || member.status === "pending")) {

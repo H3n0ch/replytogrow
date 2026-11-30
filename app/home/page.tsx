@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { ExternalLink, Search } from "lucide-react";
+import { ExternalLink, MessageCircle, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PageSkeleton } from "@/components/page-shell";
 import { ShareCard } from "@/components/home/share-card";
 import { TweetEmbed } from "@/components/home/tweet-embed";
 import { FeedCarousel } from "@/components/home/feed-carousel";
+import { CheckReplies } from "@/components/home/check-replies";
 import { requirePaidMember } from "@/lib/member";
-import { getFeed, getNetworkCount, type FeedItem } from "@/lib/network";
+import { getNetworkCount, getQueue, type QueueItem } from "@/lib/network";
 import { timeAgo } from "@/lib/time";
 
 export const metadata = { title: "Home | Reply to Grow" };
@@ -30,7 +31,7 @@ export default function HomePage() {
 async function Home() {
   const m = await requirePaidMember();
   if (!m.niches?.length) redirect("/onboarding/niche");
-  const [feed, network] = await Promise.all([getFeed(m.id), getNetworkCount(m.id)]);
+  const [queue, network] = await Promise.all([getQueue(m.id), getNetworkCount(m.id)]);
 
   return (
     <div className="space-y-8">
@@ -48,10 +49,15 @@ async function Home() {
       </div>
 
       <div className="space-y-3">
-        <ShareCard handle={m.handle} />
+        <ShareCard
+          handle={m.handle}
+          credits={m.credits ?? 0}
+          progress={m.reply_progress ?? 0}
+          unlimited={m.is_host}
+        />
         {network === 0 && (
           <p className="text-sm text-muted-foreground">
-            Posts you share show up in your matches&apos; feed.{" "}
+            Posts you share go to the reply queue. Matches and founders in your niche see them first.{" "}
             <Link href="/swipe" className="text-primary underline-offset-4 hover:underline">
               Find founders in Swipe first.
             </Link>
@@ -59,22 +65,32 @@ async function Home() {
         )}
       </div>
 
-      {feed.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
-          Your network hasn&apos;t posted yet. Share yours first.
-        </p>
-      ) : (
-        <FeedCarousel title="Latest from your network">
-          {feed.map((item) => (
-            <FeedCard key={item.share_id} item={item} />
-          ))}
-        </FeedCarousel>
-      )}
+      <div className="space-y-4">
+        <div className="space-y-1">
+          <h2 className="font-semibold">Reply to earn your next post</h2>
+          <p className="text-sm text-muted-foreground">
+            Reply on X to 2 posts below (at least 10 words each), then check. Posts with the fewest replies come
+            first.
+          </p>
+        </div>
+        <CheckReplies />
+        {queue.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
+            No posts waiting for replies right now. Share yours first.
+          </p>
+        ) : (
+          <FeedCarousel title="Waiting for replies">
+            {queue.map((item) => (
+              <FeedCard key={item.share_id} item={item} />
+            ))}
+          </FeedCarousel>
+        )}
+      </div>
     </div>
   );
 }
 
-function FeedCard({ item }: { item: FeedItem }) {
+function FeedCard({ item }: { item: QueueItem }) {
   return (
     <article className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center gap-3">
@@ -88,19 +104,25 @@ function FeedCard({ item }: { item: FeedItem }) {
             @{item.handle} · {timeAgo(item.created_at)}
           </p>
         </div>
-        {!item.from_network && (
-          <span className="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-xs text-secondary-foreground">
-            From your niche
-          </span>
-        )}
+        <span className="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-xs text-secondary-foreground">
+          {item.reply_count} {item.reply_count === 1 ? "reply" : "replies"}
+        </span>
       </div>
       {item.note && <p className="text-sm whitespace-pre-line">{item.note}</p>}
       <TweetEmbed url={item.post_url} />
-      <Button asChild variant="outline" size="sm" className="rounded-lg">
-        <a href={item.post_url} target="_blank" rel="noreferrer">
-          View on X <ExternalLink />
-        </a>
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild size="sm" className="bg-brand rounded-lg text-white hover:opacity-95">
+          {/* Opens X's reply box for this post directly. */}
+          <a href={`https://x.com/intent/tweet?in_reply_to=${item.x_post_id}`} target="_blank" rel="noreferrer">
+            <MessageCircle /> Reply on X
+          </a>
+        </Button>
+        <Button asChild variant="outline" size="sm" className="rounded-lg">
+          <a href={item.post_url} target="_blank" rel="noreferrer">
+            View on X <ExternalLink />
+          </a>
+        </Button>
+      </div>
     </article>
   );
 }

@@ -9,6 +9,13 @@ const schema = z.object({
   X_CLIENT_ID: z.string().min(1),
   X_CLIENT_SECRET: z.string().min(1),
   X_HOST_USER_ID: z.string().optional().default(""),
+  /** 32 random bytes, base64 (`openssl rand -base64 32`). Encrypts saved X tokens. Without it, nothing is saved
+   *  and the one-click "Share my latest post" / "Check my replies" buttons ask members to paste links instead. */
+  X_TOKEN_KEY: z
+    .string()
+    .optional()
+    .default("")
+    .refine((v) => !v || Buffer.from(v, "base64").length === 32, "X_TOKEN_KEY must be 32 bytes, base64"),
 });
 
 let cached: z.infer<typeof schema> | null = null;

@@ -49,6 +49,15 @@ export async function getFeed(memberId: string): Promise<FeedItem[]> {
   return (data ?? []) as FeedItem[];
 }
 
+export type QueueItem = FeedItem & { x_post_id: string; reply_count: number };
+
+/** Posts waiting for replies: fewest replies first, then oldest (sorted by the database). */
+export async function getQueue(memberId: string): Promise<QueueItem[]> {
+  const { data, error } = await db().rpc("reply_queue", { p_member: memberId });
+  if (error) console.error("[reply_queue]", error);
+  return (data ?? []) as QueueItem[];
+}
+
 export async function getNetworkCount(memberId: string): Promise<number> {
   const { data, error } = await db().rpc("my_network_count", { p_member: memberId });
   if (error) console.error("[my_network_count]", error);
