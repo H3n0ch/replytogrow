@@ -13,7 +13,7 @@ import { requirePaidMember } from "@/lib/member";
 import { getMyLatestPost, getNetworkCount, getQueue, type MyPost, type QueueItem } from "@/lib/network";
 import { timeAgo } from "@/lib/time";
 
-export const metadata = { title: "Home | Reply to Grow X" };
+export const metadata = { title: "Home | Reply to Grow on X" };
 
 export default function HomePage() {
   return (

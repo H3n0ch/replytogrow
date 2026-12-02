@@ -55,7 +55,14 @@ export type QueueItem = FeedItem & { x_post_id: string; reply_count: number };
 export async function getQueue(memberId: string): Promise<QueueItem[]> {
   const { data, error } = await db().rpc("reply_queue", { p_member: memberId });
   if (error) console.error("[reply_queue]", error);
-  return (data ?? []) as QueueItem[];
+  const items = (data ?? []) as QueueItem[];
+  // One post per member: their newest. The database does this too (migration 010); this keeps the order it sent.
+  const newest = new Map<string, string>();
+  for (const it of items) {
+    const seen = newest.get(it.handle);
+    if (!seen || it.created_at > seen) newest.set(it.handle, it.created_at);
+  }
+  return items.filter((it) => newest.get(it.handle) === it.created_at);
 }
 
 export async function getNetworkCount(memberId: string): Promise<number> {

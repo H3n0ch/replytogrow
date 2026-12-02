@@ -5,7 +5,7 @@ import { OnboardingSteps, SignedInAs } from "@/components/onboarding/steps";
 import { hasAccess, requireMember } from "@/lib/member";
 import { MAX_NICHES, MIN_NICHES } from "@/lib/profile";
 
-export const metadata = { title: "Pick your niche | Reply to Grow X" };
+export const metadata = { title: "Pick your niche | Reply to Grow on X" };
 
 export default function NichePage() {
   return (

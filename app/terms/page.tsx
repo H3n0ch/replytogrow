@@ -1,14 +1,14 @@
 import { PageShell } from "@/components/page-shell";
 import { HOST_HANDLE, priceLadderText } from "@/lib/pricing";
 
-export const metadata = { title: "Terms | Reply to Grow X" };
+export const metadata = { title: "Terms | Reply to Grow on X" };
 
 export default function TermsPage() {
   return (
     <PageShell title="Terms" description="Last updated November 2026.">
       <div className="space-y-6 text-sm leading-relaxed text-muted-foreground [&_h2]:mt-8 [&_h2]:text-base [&_h2]:font-semibold [&_h2]:text-foreground">
         <p>
-          Reply to Grow X is a community where founders find each other and share their posts on X. By signing in you
+          Reply to Grow on X is a community where founders find each other and share their posts on X. By signing in you
           agree to these terms.
         </p>
         <h2>What we do</h2>
@@ -36,7 +36,7 @@ export default function TermsPage() {
           The price depends on how many members have joined: {priceLadderText()} Members who join free keep their
           access and are never charged later. Paid access is a one time payment for lifetime access to the service as
           it exists, processed by Dodo Payments as merchant of record. The price shown when you join is the price you
-          pay. &quot;Lifetime&quot; means for as long as Reply to Grow X operates.
+          pay. &quot;Lifetime&quot; means for as long as Reply to Grow on X operates.
         </p>
         <h2>Digital access</h2>
         <p>
@@ -50,7 +50,7 @@ export default function TermsPage() {
           service is provided as is.
         </p>
         <h2>Not affiliated with X</h2>
-        <p>Reply to Grow X is an independent service and is not affiliated with or endorsed by X Corp.</p>
+        <p>Reply to Grow on X is an independent service and is not affiliated with or endorsed by X Corp.</p>
         <h2>Contact</h2>
         <p>
           Questions: <a className="text-foreground underline" href={`https://x.com/${HOST_HANDLE}`}>@{HOST_HANDLE}</a> on X.

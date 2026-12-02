@@ -8,7 +8,7 @@ import { requirePaidMember } from "@/lib/member";
 import { getNetwork, markMatchesSeen, type NetworkMember } from "@/lib/network";
 import { timeAgo } from "@/lib/time";
 
-export const metadata = { title: "Network | Reply to Grow X" };
+export const metadata = { title: "Network | Reply to Grow on X" };
 
 const GRID = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
 

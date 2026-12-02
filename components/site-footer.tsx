@@ -10,7 +10,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr]">
         <div className="space-y-3">
           <div className="flex items-center gap-2 font-semibold">
-            <Logo /> Reply to Grow X
+            <Logo /> Reply to Grow on X
           </div>
           <p className="max-w-xs text-sm text-muted-foreground">
             Real founders who show up for your posts. Read only. Nothing automated.
@@ -37,7 +37,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <p className="relative pb-8 text-center text-xs text-muted-foreground">© 2026 Reply to Grow X. Not affiliated with X Corp.</p>
+      <p className="relative pb-8 text-center text-xs text-muted-foreground">© 2026 Reply to Grow on X. Not affiliated with X Corp.</p>
       {/* Oversized brand mark behind the footer content, cropped by the footer and faded at its top and bottom edges. */}
       <div
         aria-hidden

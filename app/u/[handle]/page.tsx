@@ -9,7 +9,7 @@ import { getPublicCard } from "@/lib/cards";
 export async function generateMetadata({ params }: PageProps<"/u/[handle]">) {
   const { handle } = await params;
   return {
-    title: `@${handle} on Reply to Grow X`,
+    title: `@${handle} on Reply to Grow on X`,
     description: `See what @${handle} is building. Real founders who show up for your posts.`,
   };
 }
@@ -33,7 +33,7 @@ async function PublicCard({ params }: { params: PageProps<"/u/[handle]">["params
         <p className="text-lg font-medium">No card for @{handle} yet</p>
         <p className="text-muted-foreground">Maybe they have not joined. You can.</p>
         <Button asChild>
-          <a href="/api/auth/x/start">Join Reply to Grow X</a>
+          <a href="/api/auth/x/start">Join Reply to Grow on X</a>
         </Button>
       </div>
     );
@@ -49,7 +49,7 @@ async function PublicCard({ params }: { params: PageProps<"/u/[handle]">["params
         </Button>
         <Button asChild variant="outline" className="h-11 flex-1">
           <Link href="/">
-            Join Reply to Grow X <ArrowRight />
+            Join Reply to Grow on X <ArrowRight />
           </Link>
         </Button>
       </div>

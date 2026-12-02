@@ -10,7 +10,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
         <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
           <Logo />
-          Reply to Grow X
+          Reply to Grow on X
         </Link>
         <div className="ml-auto flex items-center gap-2">
           <Suspense fallback={<SignedOut />}>

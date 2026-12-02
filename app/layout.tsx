@@ -9,7 +9,7 @@ const geistSans = Geist({ variable: "--font-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Reply to Grow X",
+  title: "Reply to Grow on X",
   description:
     "Real founders who show up for your posts. X tests every post on a small group first. At 0 followers nobody replies, and it dies. Here, every post you share lands in front of founders in your niche.",
 };
